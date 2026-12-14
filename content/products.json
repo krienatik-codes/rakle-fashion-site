@@ -1,50 +1,10 @@
 [
   {
-    "title": "Look 01",
-    "image": "assets/look-01.jpg",
-    "description": "",
-    "price": 0,
-    "category": "Fashion",
-    "featured": true
-  },
-  {
-    "title": "Look 02",
-    "image": "assets/look-02.jpg",
-    "description": "",
-    "price": 0,
-    "category": "Fashion",
-    "featured": true
-  },
-  {
-    "title": "Look 03",
-    "image": "assets/look-03.png",
-    "description": "",
-    "price": 0,
-    "category": "Fashion",
-    "featured": true
-  },
-  {
-    "title": "Look 04",
-    "image": "assets/look-04.png",
-    "description": "",
-    "price": 0,
-    "category": "Fashion",
-    "featured": true
-  },
-  {
-    "title": "Look 05",
-    "image": "assets/look-05.png",
-    "description": "",
-    "price": 0,
-    "category": "Fashion",
-    "featured": true
-  },
-  {
-    "title": "Look 06",
-    "image": "assets/look-06.png",
-    "description": "",
-    "price": 0,
-    "category": "Fashion",
+    "title": "Plain Top",
+    "image": "/assets/uploads/IMG-20261205-WA0388.jpg",
+    "description": "Plain Top ",
+    "price": 5000,
+    "category": "Featured Top",
     "featured": true
   }
 ]
