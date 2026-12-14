@@ -636,14 +636,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <h2>Fashion Gallery</h2>
       <p>A closer look at Rakle Fashion's craftsmanship — click any piece to view it in detail.</p>
     </div>
-    <div class="gallery-grid reveal">
-      <div class="gallery-item" data-full="assets/look-01.jpg"><img src="assets/look-01.jpg" alt="Look 1"><div class="gallery-overlay"><span><i class="fa-solid fa-magnifying-glass"></i> View</span></div></div>
-      <div class="gallery-item" data-full="assets/look-02.jpg"><img src="assets/look-02.jpg" alt="Look 2"><div class="gallery-overlay"><span><i class="fa-solid fa-magnifying-glass"></i> View</span></div></div>
-      <div class="gallery-item" data-full="assets/look-03.png"><img src="assets/look-03.png" alt="Look 3"><div class="gallery-overlay"><span><i class="fa-solid fa-magnifying-glass"></i> View</span></div></div>
-      <div class="gallery-item" data-full="assets/look-04.png"><img src="assets/look-04.png" alt="Look 4"><div class="gallery-overlay"><span><i class="fa-solid fa-magnifying-glass"></i> View</span></div></div>
-      <div class="gallery-item" data-full="assets/look-05.png"><img src="assets/look-05.png" alt="Look 5"><div class="gallery-overlay"><span><i class="fa-solid fa-magnifying-glass"></i> View</span></div></div>
-      <div class="gallery-item" data-full="assets/look-06.png"><img src="assets/look-06.png" alt="Look 6"><div class="gallery-overlay"><span><i class="fa-solid fa-magnifying-glass"></i> View</span></div></div>
-    </div>
+    <div id="fashionGallery" class="gallery-grid reveal"></div>
   </div>
 </section>
 
@@ -914,28 +907,98 @@ document.querySelectorAll('.stitch').forEach(el => {
   stitchObserver.observe(el);
 });
 
-/* lightbox */
-const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
+/* CMS-managed fashion gallery and lightbox */
+const gallery = document.getElementById('fashionGallery');
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightboxImg');
+let galleryItems = [];
 let currentIndex = 0;
 
-function openLightbox(i){
-  currentIndex = i;
-  lightboxImg.src = galleryItems[i].dataset.full;
+async function loadFashionGallery() {
+  try {
+    const response = await fetch('content/products.json');
+    if (!response.ok) throw new Error('Catalogue could not be loaded.');
+
+    const products = await response.json();
+    if (!Array.isArray(products)) throw new Error('Invalid catalogue format.');
+
+    gallery.replaceChildren();
+
+    products.forEach(product => {
+      if (!product || !product.image) return;
+
+      const item = document.createElement('div');
+      item.className = 'gallery-item';
+      item.dataset.full = product.image;
+
+      const img = document.createElement('img');
+      img.src = product.image;
+      img.alt = product.title || 'Fashion look';
+      img.loading = 'lazy';
+
+      const overlay = document.createElement('div');
+      overlay.className = 'gallery-overlay';
+
+      const label = document.createElement('span');
+      const icon = document.createElement('i');
+      icon.className = 'fa-solid fa-magnifying-glass';
+      label.append(icon, document.createTextNode(' View'));
+
+      overlay.appendChild(label);
+      item.append(img, overlay);
+      gallery.appendChild(item);
+    });
+
+    galleryItems = Array.from(gallery.querySelectorAll('.gallery-item'));
+
+    if (!galleryItems.length) {
+      gallery.textContent = 'No fashion looks available yet.';
+    }
+
+    galleryItems.forEach((item, i) => {
+      item.addEventListener('click', () => openLightbox(i));
+    });
+
+  } catch (error) {
+    console.error('Fashion gallery error:', error);
+    gallery.textContent = 'Fashion gallery is temporarily unavailable.';
+  }
+}
+
+function openLightbox(i) {
+  if (!galleryItems.length) return;
+  currentIndex = (i + galleryItems.length) % galleryItems.length;
+  lightboxImg.src = galleryItems[currentIndex].dataset.full;
+  lightboxImg.alt = galleryItems[currentIndex].querySelector('img').alt;
   lightbox.classList.add('open');
 }
-galleryItems.forEach((item, i) => item.addEventListener('click', () => openLightbox(i)));
-document.getElementById('lightboxClose').addEventListener('click', () => lightbox.classList.remove('open'));
-lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('open'); });
-document.getElementById('lightboxNext').addEventListener('click', () => openLightbox((currentIndex + 1) % galleryItems.length));
-document.getElementById('lightboxPrev').addEventListener('click', () => openLightbox((currentIndex - 1 + galleryItems.length) % galleryItems.length));
-document.addEventListener('keydown', (e) => {
-  if (!lightbox.classList.contains('open')) return;
-  if (e.key === 'Escape') lightbox.classList.remove('open');
-  if (e.key === 'ArrowRight') openLightbox((currentIndex + 1) % galleryItems.length);
-  if (e.key === 'ArrowLeft') openLightbox((currentIndex - 1 + galleryItems.length) % galleryItems.length);
+
+function closeLightbox() {
+  lightbox.classList.remove('open');
+}
+
+document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+
+lightbox.addEventListener('click', e => {
+  if (e.target === lightbox) closeLightbox();
 });
+
+document.getElementById('lightboxNext').addEventListener('click', () => {
+  openLightbox(currentIndex + 1);
+});
+
+document.getElementById('lightboxPrev').addEventListener('click', () => {
+  openLightbox(currentIndex - 1);
+});
+
+document.addEventListener('keydown', e => {
+  if (!lightbox.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowRight') openLightbox(currentIndex + 1);
+  if (e.key === 'ArrowLeft') openLightbox(currentIndex - 1);
+});
+
+loadFashionGallery();
 
 /* testimonial carousel */
 const slides = document.querySelectorAll('.testi-slide');

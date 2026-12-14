@@ -1,0 +1,36 @@
+media:
+  input: assets/uploads
+  output: /assets/uploads
+
+content:
+  - name: products
+    label: Fashion Gallery
+    type: file
+    path: content/products.json
+    list: true
+    fields:
+      - name: title
+        label: Look name
+        type: string
+        required: true
+
+      - name: image
+        label: Fashion image
+        type: image
+        required: true
+
+      - name: description
+        label: Description
+        type: text
+
+      - name: price
+        label: Price
+        type: number
+
+      - name: category
+        label: Category
+        type: string
+
+      - name: featured
+        label: Featured
+        type: boolean
