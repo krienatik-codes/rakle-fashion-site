@@ -6,5 +6,13 @@
     "price": 12000,
     "category": "Featured Top",
     "featured": true
+  },
+  {
+    "title": "Royal Navy Senator Set",
+    "image": "/assets/uploads/file_00000000c86881fd86a8b390dce36793.png",
+    "description": "A sophisticated navy-blue senator outfit featuring a clean, minimalist design, short sleeves and refined detailing. Perfect for formal gatherings, special occasions and stylish everyday wear.",
+    "price": 45000,
+    "category": "Fashion ",
+    "featured": true
   }
 ]
